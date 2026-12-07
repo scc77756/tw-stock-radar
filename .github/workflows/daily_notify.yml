@@ -1,0 +1,22 @@
+name: Daily TW Stock Valuation Alert
+
+on:
+  schedule:
+    # UTC 07:30 = 台灣時間 15:30（每週一至週五執行）
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch: # 支援手動點按鈕測試
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run Valuation & Push Alert
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify_bot.py
